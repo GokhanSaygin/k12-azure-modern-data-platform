@@ -1,0 +1,22 @@
+name: 'k12_data_platform'
+version: '1.0.0'
+
+profile: 'k12_azure_data_platform'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  k12_data_platform:
+    silver:
+      +schema: SILVER
+    gold:
+      +schema: GOLD

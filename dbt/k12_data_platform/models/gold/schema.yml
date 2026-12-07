@@ -1,0 +1,58 @@
+version: 2
+
+models:
+  - name: student_attendance_risk
+    columns:
+      - name: student_id
+        data_tests:
+          - not_null
+          - unique
+
+      - name: attendance_rate
+        data_tests:
+          - not_null
+
+      - name: risk_level
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['LOW', 'MEDIUM', 'HIGH']
+
+
+  - name: campus_daily_attendance
+    columns:
+      - name: campus_id
+        data_tests:
+          - not_null
+
+      - name: attendance_date
+        data_tests:
+          - not_null
+
+      - name: attendance_rate
+        data_tests:
+          - not_null
+
+
+  - name: grade_attendance_summary
+    columns:
+      - name: grade_level
+        data_tests:
+          - not_null
+
+      - name: attendance_rate
+        data_tests:
+          - not_null
+
+
+  - name: campus_chronic_absenteeism
+    columns:
+      - name: campus_id
+        data_tests:
+          - not_null
+          - unique
+
+      - name: chronic_absenteeism_rate
+        data_tests:
+          - not_null

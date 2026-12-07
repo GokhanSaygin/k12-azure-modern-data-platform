@@ -1,0 +1,58 @@
+version: 2
+
+models:
+  - name: campuses
+    columns:
+      - name: campus_id
+        data_tests:
+          - not_null
+          - unique
+
+      - name: campus_name
+        data_tests:
+          - not_null
+
+      - name: state
+        data_tests:
+          - not_null
+
+
+  - name: students
+    columns:
+      - name: student_id
+        data_tests:
+          - not_null
+          - unique
+
+      - name: campus_id
+        data_tests:
+          - not_null
+
+      - name: enrollment_date
+        data_tests:
+          - not_null
+
+      - name: status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['ACTIVE', 'WITHDRAWN']
+
+
+  - name: attendance
+    columns:
+      - name: student_id
+        data_tests:
+          - not_null
+
+      - name: attendance_date
+        data_tests:
+          - not_null
+
+      - name: attendance_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['PRESENT', 'ABSENT', 'TARDY']
