@@ -21,3 +21,10 @@ data/raw/
 
 # Logs
 *.log
+
+# dbt generated files
+target/
+dbt_packages/
+
+# Accidental / temporary files
+*.ymlx
