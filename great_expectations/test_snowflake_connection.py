@@ -1,25 +1,28 @@
-import os
+from pathlib import Path
 import great_expectations as gx
 
-# Read Snowflake credentials from environment variables
-snowflake_user = os.getenv("SNOWFLAKE_USER")
-snowflake_password = os.getenv("SNOWFLAKE_PASSWORD")
-snowflake_account = os.getenv("SNOWFLAKE_ACCOUNT")
+# Read existing private key
+key_path = Path.home() / ".snowflake/adf_keys/adf_snowflake_key.p8"
+
+private_key = "".join(
+    line.strip()
+    for line in key_path.read_text().splitlines()
+    if not line.startswith("-----")
+)
 
 # Create GX context
 context = gx.get_context()
 
-# Snowflake connection string
-connection_string = (
-    f"snowflake://{snowflake_user}:{snowflake_password}"
-    f"@{snowflake_account}/K12_DATA_PLATFORM/BRONZE"
-    f"?warehouse=K12_WH&role=ACCOUNTADMIN"
-)
-
-# Add Snowflake datasource
+# Snowflake connection using Key Pair
 datasource = context.data_sources.add_snowflake(
     name="k12_snowflake",
-    connection_string=connection_string,
+    account="ZYVNUWA-WW19593",
+    user="ADF_SERVICE_USER",
+    database="K12_DATA_PLATFORM",
+    schema="BRONZE",
+    warehouse="K12_WH",
+    role="ACCOUNTADMIN",
+    private_key=private_key,
 )
 
-print("✅ Great Expectations connected to Snowflake successfully!")
+print("Great Expectations connected to Snowflake successfully!")

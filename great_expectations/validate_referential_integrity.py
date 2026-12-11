@@ -1,26 +1,43 @@
-import os
 import sys
+from pathlib import Path
 from sqlalchemy import create_engine, text
+from cryptography.hazmat.primitives import serialization
 
 # --------------------------------------------------
-# 1. Snowflake credentials from environment variables
+# 1. Read Snowflake private key
 # --------------------------------------------------
 
-snowflake_user = os.getenv("SNOWFLAKE_USER")
-snowflake_password = os.getenv("SNOWFLAKE_PASSWORD")
-snowflake_account = os.getenv("SNOWFLAKE_ACCOUNT")
+key_path = Path.home() / ".snowflake/adf_keys/adf_snowflake_key.p8"
+
+with open(key_path, "rb") as key_file:
+    private_key = serialization.load_pem_private_key(
+        key_file.read(),
+        password=None,
+    )
+
+private_key_bytes = private_key.private_bytes(
+    encoding=serialization.Encoding.DER,
+    format=serialization.PrivateFormat.PKCS8,
+    encryption_algorithm=serialization.NoEncryption(),
+)
 
 # --------------------------------------------------
-# 2. Snowflake connection
+# 2. Snowflake connection using Key Pair Authentication
 # --------------------------------------------------
 
 connection_string = (
-    f"snowflake://{snowflake_user}:{snowflake_password}"
-    f"@{snowflake_account}/K12_DATA_PLATFORM/BRONZE"
-    f"?warehouse=K12_WH&role=ACCOUNTADMIN"
+    "snowflake://ADF_SERVICE_USER"
+    "@ZYVNUWA-WW19593/K12_DATA_PLATFORM/BRONZE"
+    "?warehouse=K12_WH&role=ACCOUNTADMIN"
 )
 
-engine = create_engine(connection_string)
+engine = create_engine(
+    connection_string,
+    connect_args={
+        "authenticator": "SNOWFLAKE_JWT",
+        "private_key": private_key_bytes,
+    },
+)
 
 # --------------------------------------------------
 # 3. Referential Integrity Queries
@@ -83,6 +100,7 @@ all_passed = (
 )
 
 print("-----------------------------------------")
+
 print(
     f"Overall Referential Integrity: "
     f"{'PASS' if all_passed else 'FAIL'}"

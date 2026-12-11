@@ -1,14 +1,18 @@
-import os
 import sys
+from pathlib import Path
 import great_expectations as gx
 
 # --------------------------------------------------
-# 1. Snowflake credentials from environment variables
+# 1. Read Snowflake private key
 # --------------------------------------------------
 
-snowflake_user = os.getenv("SNOWFLAKE_USER")
-snowflake_password = os.getenv("SNOWFLAKE_PASSWORD")
-snowflake_account = os.getenv("SNOWFLAKE_ACCOUNT")
+key_path = Path.home() / ".snowflake/adf_keys/adf_snowflake_key.p8"
+
+private_key = "".join(
+    line.strip()
+    for line in key_path.read_text().splitlines()
+    if not line.startswith("-----")
+)
 
 # --------------------------------------------------
 # 2. Create GX context
@@ -17,18 +21,18 @@ snowflake_account = os.getenv("SNOWFLAKE_ACCOUNT")
 context = gx.get_context()
 
 # --------------------------------------------------
-# 3. Connect to Snowflake
+# 3. Connect to Snowflake using Key Pair Authentication
 # --------------------------------------------------
-
-connection_string = (
-    f"snowflake://{snowflake_user}:{snowflake_password}"
-    f"@{snowflake_account}/K12_DATA_PLATFORM/BRONZE"
-    f"?warehouse=K12_WH&role=ACCOUNTADMIN"
-)
 
 datasource = context.data_sources.add_snowflake(
     name="k12_snowflake_attendance",
-    connection_string=connection_string,
+    account="ZYVNUWA-WW19593",
+    user="ADF_SERVICE_USER",
+    database="K12_DATA_PLATFORM",
+    schema="BRONZE",
+    warehouse="K12_WH",
+    role="ACCOUNTADMIN",
+    private_key=private_key,
 )
 
 # --------------------------------------------------
@@ -106,6 +110,7 @@ for expectation in expectations:
         all_passed = False
 
 print("---------------------------------------")
+
 print(
     f"Overall Attendance Validation: "
     f"{'PASS' if all_passed else 'FAIL'}"
